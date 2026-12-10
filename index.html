@@ -245,6 +245,8 @@ body.bd .scene,body.bd .scene *{visibility:hidden;animation-play-state:paused!im
 #cpn.on .cp{animation:cpin .7s cubic-bezier(.2,.9,.3,1.2) backwards;animation-delay:calc(var(--k)*.09s + .8s)}
 @keyframes cpin{from{opacity:0;transform:translateY(24px) scale(.9)}}
 @media (hover:hover){#cpn .cp:hover .bk{transform:translateY(-4px)}}
+#hw.hw{transform:scale(var(--hs,1))}
+#bday.bye{opacity:0;transition:opacity .6s}
 </style>
 </head>
 <body>
@@ -466,10 +468,10 @@ $("#env").onclick=openEnv;$("#env").onkeydown=e=>{if(e.key==="Enter"||e.key===" 
 
 /* scene 1: ten heartbeats */
 const hb=$("#bigheart"),hw=$("#hw"),beats=$$("#beats span");let hn=0;
-function resetHeart(){hw.style.translate="0 0";hn=0;hw.style.setProperty("--n",0);beats.forEach(b=>b.classList.remove("on"));$("#hint").textContent="Touch the heart ten times and let our story begin"}
+function resetHeart(){hw.style.translate="0 0";hw.style.setProperty("--hs",1);hn=0;hw.style.setProperty("--n",0);beats.forEach(b=>b.classList.remove("on"));$("#hint").textContent="Touch the heart ten times and let our story begin"}
 function tapHeart(){if(hn>=10)return;hn++;hw.style.setProperty("--n",hn);
- const mx=Math.max(40,W/2-125),my=Math.min(150,H*.18);let nx,ny,ox=parseFloat(hw.style.translate)||0;
- nx=(ox>0?-1:1)*rnd(mx*.45,mx);ny=rnd(-my,my*.6);hw.style.translate=hn===10?"0 0":nx+"px "+ny+"px";beats[hn-1].classList.add("on");retrig($("#ring"),"go");
+ const mx=Math.max(40,W/2-70),my=Math.min(240,H*.3);let nx,ny,ox=parseFloat(hw.style.translate)||0;
+ nx=(ox>0?-1:1)*rnd(mx*.65,mx);ny=rnd(-my,my*.75);hw.style.setProperty("--hs",hn===10?1:.62);hw.style.translate=hn===10?"0 0":nx+"px "+ny+"px";beats[hn-1].classList.add("on");retrig($("#ring"),"go");
  const r=hb.getBoundingClientRect();emit(r.left+r.width/2,r.top+r.height/2,8+hn,["spark","♥"],4,.03);
  $("#hint").textContent=hn===10?"And so, our story begins ✨":hn===5?"Halfway there… can you feel it?":hn===9?"One more heartbeat…":(10-hn)+" more heartbeats to go…";
  if(hn===10){burst(W/2,H/2,60);retrig($("#flash"),"go");later(next,1800)}}
@@ -612,7 +614,7 @@ function song(){if(!ac)chain();ac.resume();let t=ac.currentTime+4;
  [[392,.75],[392,.25],[440,1],[392,1],[523,1],[494,2],[392,.75],[392,.25],[440,1],[392,1],[587,1],[523,2],[392,.75],[392,.25],[784,1],[659,1],[523,1],[494,1],[440,2],[698,.75],[698,.25],[659,1],[523,1],[587,1],[523,2]].forEach(([f,d])=>{note(f,t,d*.8,"triangle");t+=d*.5})}
 $("#sur").onclick=async function(){if(BDAY)return;this.disabled=true;const im=new Image();im.alt="Birthday card for "+CONFIG.her;im.decoding="async";im.src=BD;try{await im.decode()}catch(e){}this.disabled=false;
  const el=document.createElement("div");el.id="bday";
- el.innerHTML='<div class="bdb"><div class="spot"></div></div><div class="bdc"><h2>Happy Birthday, '+CONFIG.her+'</h2><figure></figure><div class="cake ckin"><div class="cn">'+'<i role="button" tabindex="0" aria-label="Candle"></i>'.repeat(5)+'</div><div class="t2"></div><div class="t1"></div><div class="pl"></div></div><p class="hint ck ckin">মাইক চালু করে মোমবাতিগুলোতে ফুঁ দাও 🕯️</p><button class="btn mic ckin">🎤 মাইক চালু করো</button><button class="opt">Close</button></div><div class="bdf"><div class="cur"></div><div class="cur r"></div><div class="pre">One more surprise…</div></div>';
+ el.innerHTML='<div class="bdb"><div class="spot"></div></div><div class="bdc"><h2>Happy Birthday, '+CONFIG.her+'</h2><figure></figure><div class="cake ckin"><div class="cn">'+'<i role="button" tabindex="0" aria-label="Candle"></i>'.repeat(5)+'</div><div class="t2"></div><div class="t1"></div><div class="pl"></div></div><p class="hint ck ckin">মাইক চালু করে মোমবাতিগুলোতে ফুঁ দাও 🕯️</p><button class="btn mic ckin">🎤 মাইক চালু করো</button></div><div class="bdf"><div class="cur"></div><div class="cur r"></div><div class="pre">One more surprise…</div></div>';
  el.querySelector("figure").appendChild(im);
  BDAY=true;document.body.classList.add("bd");document.body.appendChild(el);song();
  const ids=[];for(let i=0;i<14;i++)ids.push(setTimeout(()=>emit(rnd(0,W),-10,RM?2:6,["petal","spark"],1.5,.05),3600+i*350));
@@ -622,7 +624,7 @@ $("#sur").onclick=async function(){if(BDAY)return;this.disabled=true;const im=ne
   if(cs.every(x=>x.classList.contains("out"))){stop();hint.textContent="Make a wish… ✨";el.querySelector(".mic")?.remove();fireworks();ids.push(setTimeout(()=>nameFW("HAPPY BIRTHDAY"),700),setTimeout(()=>nameFW(CONFIG.her.toUpperCase()),4600),setTimeout(wishMsg,8600))}};
  const wishMsg=()=>{const L=["Every candle you just blew out carried one of my wishes for you.","That you keep smiling the way you do.","That every year is kinder to you than the last.","And that in every one of them, I get to be the one beside you."];
   const m=document.createElement("div");m.className="wm";m.innerHTML='<div class="wc"><svg class="wh" viewBox="0 0 32 29" aria-hidden="true"><path pathLength="1" d="M23.6 0c-2.9 0-5.4 1.5-7.6 4C13.8 1.5 11.3 0 8.4 0 3.7 0 0 3.8 0 8.6c0 8.1 12.5 17 16 20.4 3.5-3.4 16-12.3 16-20.4C32 3.8 28.3 0 23.6 0z"/></svg>'+L.map((l,i)=>'<p style="--i:'+i+'">'+l+'</p>').join("")+'<p class="last" style="--i:'+L.length+'">Happy Birthday, my love ❤️</p><button class="btn" style="--i:'+(L.length+1)+'">Close ❤️</button></div>';
-  el.appendChild(m);m.querySelector("button").onclick=()=>m.remove();
+  el.appendChild(m);m.querySelector("button").onclick=closeAll;
   for(let i=0;i<10;i++)ids.push(setTimeout(()=>{if(m.isConnected)emit(rnd(0,W),H+10,4,["♥","petal"],1.2,-.03)},2200+i*900));
   ids.push(setTimeout(()=>{if(m.isConnected)burst(W/2,H*.3,50)},2200+(L.length+1)*1300))};
  cs.forEach(c=>{c.onclick=()=>out(c);c.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();out(c)}}});
@@ -631,7 +633,7 @@ $("#sur").onclick=async function(){if(BDAY)return;this.disabled=true;const im=ne
    (function lp(t){an.getFloatTimeDomainData(buf);let q=0;for(const v of buf)q+=v*v;hot=Math.sqrt(q/512)>.12?hot+1:0;
     if(hot>4&&t-last>220){last=t;const c=cs.find(x=>!x.classList.contains("out"));c&&out(c)}if(stream)raf=requestAnimationFrame(lp)})(0)}
   catch(e){hint.textContent="মাইক চালু হয়নি, মোমবাতিগুলোতে আঙুল দিয়ে ট্যাপ করো 🕯️";this.remove()}};
- el.querySelector(".opt").onclick=()=>{stop();ids.forEach(clearTimeout);el.remove();BDAY=false;document.body.classList.remove("bd")}};
+ const closeAll=()=>{stop();ids.forEach(clearTimeout);el.classList.add("bye");setTimeout(()=>{el.remove();BDAY=false;document.body.classList.remove("bd")},600)}};
 /* fireworks that write a name */
 function nameFW(t){const w=W,h=H,o=document.createElement("canvas").getContext("2d",{willReadFrequently:true});o.canvas.width=w;o.canvas.height=h;
  const f=Math.min(w*.9/t.length*1.6,120);o.font="bold "+f+"px Georgia";o.textAlign="center";o.textBaseline="middle";o.fillStyle="#fff";o.fillText(t,w/2,h*.3,w*.92);
